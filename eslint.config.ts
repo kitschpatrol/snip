@@ -1,7 +1,7 @@
 import { eslintConfig } from '@kitschpatrol/eslint-config'
 
 export default eslintConfig({
-	ignores: ['examples/**/*', '**/changelog.md'],
+	ignores: ['examples/**/*'],
 	ts: {
 		overrides: {
 			'depend/ban-dependencies': [
