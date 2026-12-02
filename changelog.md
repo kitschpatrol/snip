@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschpatrol/chagent).
+
+## [0.0.18] - 2026-12-02
+
+### Security
+
+- Raise the minimum `ignore-walk` version to 9.0.1 to pick up `minimatch` 11 and address two moderate-severity advisories in the CLI's runtime dependencies.
+
+### Documentation
+
+- Add a historical changelog. Update the contributing guide to explain how it is maintained and simplify the guidance on unsolicited pull requests.
+
+### Maintenance
+
+- Refresh declared runtime requirements for Commander and its extra typings, Inquirer, and lognow.
+- Run `chagent` 0.9 from `pnpm release` to update the changelog during version bumps.
+- Update shared configuration, brewpub, the CLI help generator, tsdown, and Vitest. Use shared defaults for changelog exclusions and Knip's unused-dependency check for `chagent`.
+- Update pnpm to 12.25.1, remove the obsolete `unrs-resolver` build approval, and refresh release-age exemptions for release and documentation tooling.
+- Refresh GitHub Actions for pnpm setup in CI, repository metadata sync, dependency-update pull requests, and GitHub release notes and publishing.
+
 ## [0.0.17] - 2026-11-01
 
 ### Maintenance
@@ -221,3 +241,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [0.0.15]: https://github.com/kitschpatrol/snip/compare/v0.0.14...v0.0.15
 [0.0.16]: https://github.com/kitschpatrol/snip/compare/v0.0.15...v0.0.16
 [0.0.17]: https://github.com/kitschpatrol/snip/compare/v0.0.16...v0.0.17
+[0.0.18]: https://github.com/kitschpatrol/snip/compare/v0.0.17...v0.0.18
