@@ -1,5 +1,5 @@
 import { execa } from 'execa'
-import * as fs from 'fs-extra'
+import fs from 'fs-extra'
 import inquirer from 'inquirer'
 import { env } from 'node:process'
 import untildify from 'untildify'
