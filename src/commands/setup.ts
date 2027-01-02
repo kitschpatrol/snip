@@ -1,4 +1,4 @@
-import * as fs from 'fs-extra'
+import fs from 'fs-extra'
 import inquirer from 'inquirer'
 import * as path from 'node:path'
 import untildify from 'untildify'

@@ -13,6 +13,38 @@ async function createTempDirectory(prefix: string): Promise<string> {
 	return fs.mkdtemp(path.join(os.tmpdir(), `snip-test-${prefix}-`))
 }
 
+/**
+ * Runs the setup command in an isolated home directory, answering each prompt
+ * once its message appears.
+ */
+async function runSetup(
+	homeDirectory: string,
+	configFile: string,
+	responses: Array<{ answer: string; prompt: string }>,
+) {
+	const subprocess = execa('node', [CLI_PATH, '--config', configFile, 'setup'], {
+		env: { HOME: homeDirectory, USERPROFILE: homeDirectory },
+		reject: false,
+		timeout: 10_000,
+	})
+
+	const pending = [...responses]
+	let output = ''
+	subprocess.stdout.on('data', (chunk: Uint8Array) => {
+		output += String(chunk)
+		const [next] = pending
+		if (next === undefined || !output.includes(next.prompt)) {
+			return
+		}
+
+		pending.shift()
+		output = ''
+		subprocess.stdin.write(`${next.answer}\n`)
+	})
+
+	return subprocess
+}
+
 describe('Snip CLI', () => {
 	describe('version', () => {
 		it('reports version with --version flag', async () => {
@@ -258,6 +290,64 @@ describe('Snip CLI', () => {
 				{ reject: false },
 			)
 			expect(result.exitCode).toBe(0)
+		})
+	})
+
+	describe('setup command', () => {
+		const libraryPrompt = 'Enter a pathname for your snippets library'
+		const overwritePrompt = 'You already have a config file'
+		let configDirectory: string
+		let configFile: string
+		let homeDirectory: string
+
+		beforeEach(async () => {
+			homeDirectory = await createTempDirectory('setup')
+			configDirectory = path.join(homeDirectory, '.config', 'snip')
+			configFile = path.join(configDirectory, 'config.json')
+		})
+
+		afterEach(async () => {
+			await fs.remove(homeDirectory)
+		})
+
+		it('writes the chosen library path to a new config file', async () => {
+			const { exitCode } = await runSetup(homeDirectory, configFile, [
+				{ answer: 'my-snippets', prompt: libraryPrompt },
+			])
+
+			expect(exitCode).toBe(0)
+			expect(await fs.readJSON(configFile)).toEqual({ library: 'my-snippets' })
+		})
+
+		it('backs up an existing config file before replacing it', async () => {
+			await fs.outputJSON(configFile, { library: 'previous' })
+
+			const { exitCode } = await runSetup(homeDirectory, configFile, [
+				{ answer: 'y', prompt: overwritePrompt },
+				{ answer: 'my-snippets', prompt: libraryPrompt },
+			])
+
+			expect(exitCode).toBe(0)
+			expect(await fs.readJSON(configFile)).toEqual({ library: 'my-snippets' })
+
+			const files = await fs.readdir(configDirectory)
+			const backups = files.filter((file) => file.startsWith('config-backup-'))
+			expect(backups).toHaveLength(1)
+			expect(await fs.readJSON(path.join(configDirectory, backups[0] ?? ''))).toEqual({
+				library: 'previous',
+			})
+		})
+
+		it('leaves an existing config file alone when overwriting is declined', async () => {
+			await fs.outputJSON(configFile, { library: 'previous' })
+
+			const { exitCode } = await runSetup(homeDirectory, configFile, [
+				{ answer: 'n', prompt: overwritePrompt },
+			])
+
+			expect(exitCode).toBe(0)
+			expect(await fs.readdir(configDirectory)).toEqual(['config.json'])
+			expect(await fs.readJSON(configFile)).toEqual({ library: 'previous' })
 		})
 	})
 
