@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschpatrol/chagent).
 
+## [0.0.19] - 2027-01-01
+
+### Changed
+
+- Limit ANSI colors and line wrapping to terminal log output so piped logs stay plain with lognow 0.9.1.
+
+### Fixed
+
+- Fix `snip setup` crashing when writing a new configuration file or backing up an existing one under Node.js ESM.
+
+### Documentation
+
+- Update the contributing guide to explain how brewpub publishes the Homebrew formula.
+
+### Maintenance
+
+- Use the default `fs-extra` import in `snip add` to avoid relying on named exports under Node.js ESM.
+- Add regression tests for the built `snip setup` command covering configuration creation, backup and replacement, and declining an overwrite.
+- Raise the minimum runtime requirements for Inquirer to 16.0.3 and lognow to 0.9.1.
+- Update shared configuration, `chagent`, the CLI help generator, tsdown, and tsx.
+- Update pnpm to 12.31.0, remove obsolete release-age exemptions, and migrate the ESLint 10 peer exception for `eslint-plugin-jsx-a11y` to a `:peer` override.
+- Refresh GitHub Actions for Node.js setup, repository metadata sync, dependency-update pull requests, and GitHub release notes.
+- Use `git merge-base --is-ancestor` to verify that the default branch contains the tagged commit before creating a GitHub release.
+- Update the MIT license copyright year to 2027.
+
 ## [0.0.18] - 2026-12-02
 
 ### Security
@@ -242,3 +267,4 @@ Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschp
 [0.0.16]: https://github.com/kitschpatrol/snip/compare/v0.0.15...v0.0.16
 [0.0.17]: https://github.com/kitschpatrol/snip/compare/v0.0.16...v0.0.17
 [0.0.18]: https://github.com/kitschpatrol/snip/compare/v0.0.17...v0.0.18
+[0.0.19]: https://github.com/kitschpatrol/snip/compare/v0.0.18...v0.0.19
